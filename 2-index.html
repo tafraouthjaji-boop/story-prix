@@ -1,0 +1,95 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Prix</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Tahoma,sans-serif;background:#0f172a;color:#fff}
+.w{max-width:960px;margin:auto;padding:12px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:800px){.w{grid-template-columns:340px 1fr}}
+.p{background:#1e293b;border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+label{font-size:13px;color:#cbd5e1}input,select{width:100%;padding:10px;border-radius:8px;border:0;font-size:16px;color:#0f172a}
+button{padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:700;background:#22c55e;color:#06210f}
+button.s{background:#38bdf8;color:#04283a}.st{display:flex;gap:6px;flex-wrap:wrap}.st button{flex:1;background:#334155;color:#fff;padding:8px}.st button.on{background:#fbbf24;color:#222}
+canvas{width:100%;max-width:360px;aspect-ratio:9/16;border-radius:12px;background:#000;justify-self:center}
+#lock{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+#lock .p{max-width:330px;width:100%;text-align:center}
+#lock h3{margin:0;font-size:22px}
+#lock p{margin:0;color:#94a3b8;font-size:14px}
+#pin{text-align:center;font-size:24px;letter-spacing:8px}
+#err{color:#f87171;font-size:13px;min-height:16px;margin:0}
+#enfp{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center;z-index:98;padding:16px}
+#enfp .p{max-width:330px;width:100%;text-align:center}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;display:none;z-index:97}
+</style></head><body>
+<div id="lock"><div class="p">
+<h3>🔒 ستوري الثمن</h3>
+<p>دخل الكود باش تكمل</p>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+<button id="unlock">دخول</button>
+<button class="s" id="fp" style="display:none">👆 فتح بالبصمة</button>
+<p id="err"></p>
+</div></div>
+<div id="enfp"><div class="p">
+<h3 style="margin:0">👆 تفعيل البصمة؟</h3>
+<p style="margin:0;color:#94a3b8;font-size:14px">بغيتي تفتح التطبيق بالبصمة ديال تيليفونك من دابا وطالع؟</p>
+<button id="enfp_y">نعم، فعل البصمة</button>
+<button class="s" id="enfp_n">دابا لا</button>
+</div></div>
+<div id="toast"></div>
+<div class="w">
+<div class="p"><h3 style="margin:0">🖼️ صاوب ستوري بالثمن</h3>
+<label>تصويرة المنتوج</label><input type="file" id="f" accept="image/*">
+<label>اسم المنتوج</label><input id="n" value="كاميرا مراقبة 4MP">
+<label>الثمن</label><input id="pr" value="450"><label>العملة</label><input id="cu" value="DH">
+<label>ثمن قديم (اختياري)</label><input id="old" value="600">
+<label>اسم المحل / رقم الهاتف</label><input id="sh" value="Store Me"><input id="ph" value="0664874406" placeholder="+212 ...">
+<label>الستيل</label><div class="st" id="st"></div>
+<button id="dl">⬇️ تحميل الصورة</button><button class="s" id="sd">📤 مشاركة (واتساب / فيسبوك)</button>
+<button class="s" id="fp2" style="background:#334155;color:#fff;display:none">👆 فعل البصمة</button></div>
+<canvas id="c" width="1080" height="1920"></canvas></div>
+<script>
+const T=[{n:'أخضر',a:'#16a34a',b:'#052e16',t:'#fff',tag:'#facc15'},{n:'أزرق',a:'#2563eb',b:'#0b1b4d',t:'#fff',tag:'#f43f5e'},{n:'أسود وذهبي',a:'#f5c542',b:'#0a0a0a',t:'#fff',tag:'#f5c542'},{n:'وردي',a:'#ec4899',b:'#3b0a2a',t:'#fff',tag:'#fde047'}];
+let cur=0,img=null;const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.n;b.onclick=()=>{cur=i;draw()};$('st').appendChild(b)});
+function rr(x0,y,w,h,r){x.beginPath();x.roundRect(x0,y,w,h,r)}
+const K=['sh','ph','cu'];K.forEach(k=>{const v=localStorage.getItem('sp_'+k);if(v!==null)$(k).value=v});
+function draw(){K.forEach(k=>localStorage.setItem('sp_'+k,$(k).value));const t=T[cur];[...$('st').children].forEach((b,i)=>b.classList.toggle('on',i==cur));
+const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,t.b);g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+x.fillStyle=t.a;x.globalAlpha=.25;x.beginPath();x.arc(950,200,420,0,7);x.fill();x.beginPath();x.arc(80,1500,350,0,7);x.fill();x.globalAlpha=1;
+x.textAlign='center';x.direction='rtl';x.fillStyle=t.a;x.font='800 64px system-ui';x.fillText($('sh').value,540,130);
+x.fillStyle=t.a;x.fillRect(440,160,200,8);
+x.save();rr(90,230,900,900,50);x.clip();x.fillStyle='#fff';x.fillRect(90,230,900,900);
+if(img){const s=Math.max(900/img.width,900/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,90+(900-w)/2,230+(900-h)/2,w,h)}else{x.fillStyle='#94a3b8';x.font='700 56px system-ui';x.fillText('زيد التصويرة هنا',540,690)}x.restore();
+x.lineWidth=10;x.strokeStyle=t.a;rr(90,230,900,900,50);x.stroke();
+x.fillStyle=t.t;x.font='800 72px system-ui';wrap($('n').value,540,1230,900,86);
+rr(190,1390,700,300,50);x.fillStyle=t.tag;x.fill();
+const o=$('old').value.trim();x.fillStyle=t.tag=='#f5c542'||t.tag=='#facc15'||t.tag=='#fde047'?'#111':'#fff';
+if(o){x.font='600 48px system-ui';x.direction='ltr';x.fillText(o+' '+$('cu').value,540,1470);x.direction='rtl';const w=x.measureText(o+' '+$('cu').value).width;x.fillRect(540-w/2,1456,w,5)}
+x.font='900 150px system-ui';x.fillText($('pr').value,480,1630);x.font='800 64px system-ui';x.fillText($('cu').value,820,1625);
+x.fillStyle='#fff';x.font='700 54px system-ui';if($('ph').value.trim()){x.direction='ltr';x.fillText($('ph').value,540,1810);x.direction='rtl'};}
+function wrap(s,cx,y,mw,lh){let l='',L=[];s.split(' ').forEach(w=>{const tt=l?l+' '+w:w;if(x.measureText(tt).width>mw&&l){L.push(l);l=w}else l=tt});L.push(l);L.slice(0,2).forEach((q,i)=>x.fillText(q,cx,y+i*lh))}
+document.querySelectorAll('input[type=text],input:not([type=file])').forEach(e=>{if(e.id!=='pin')e.oninput=draw});
+$('f').onchange=e=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{img=i;draw()};i.src=r.result};r.readAsDataURL(e.target.files[0])};
+$('dl').onclick=()=>{const a=document.createElement('a');a.download='story.png';a.href=c.toDataURL('image/png');a.click()};
+$('sd').onclick=()=>c.toBlob(async b=>{const f=new File([b],'story.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]})}catch(e){}else $('dl').click()});
+
+/* ---------- lock: PIN + fingerprint (WebAuthn) ---------- */
+const PIN_HASH='0985b889a1fe4f4e1fb925061ac6fb2247f10875f5fcbe63eec2ab55ed68970e';
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0)).buffer;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const fpOK=()=>!!(window.PublicKeyCredential&&navigator.credentials);
+const hasFP=()=>!!localStorage.getItem('sp_fp');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+function openApp(){$('lock').style.display='none';if(fpOK()&&!hasFP())$('enfp').style.display='flex'}
+async function tryPin(){const h=await sha($('pin').value.trim());if(h===PIN_HASH){openApp()}else{$('err').textContent='الكود غلط، عاود';$('pin').value=''}}
+async function fpUnlock(){if(!hasFP())return;try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:b64d(localStorage.getItem('sp_fp')),transports:['internal']}],userVerification:'required',timeout:60000}});openApp()}catch(e){if(e&&e.name==='NotAllowedError'){$('err').textContent='البصمة ما خدمتش، دخل الكود'}else if(e&&e.name==='InvalidStateError'){localStorage.removeItem('sp_fp');$('fp').style.display='none';$('err').textContent='البصمة تمسحات، دخل الكود'}else{$('err').textContent='دخل الكود'}}}
+async function fpEnroll(){if(!fpOK()){toast('المتصفح ما كيدعمش البصمة');return}try{const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Story Prix'},user:{id:rnd(16),name:'khalid',displayName:'Khalid'},pubKeyCredParams:[{alg:-7,type:'public-key'},{alg:-257,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});localStorage.setItem('sp_fp',b64e(cred.rawId));$('fp').style.display='block';$('fp2').style.display='none';toast('✅ البصمة تفعلات')}catch(e){toast('البصمة ما تفعلاتش')}}
+$('unlock').onclick=tryPin;
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
+$('fp').onclick=fpUnlock;
+$('enfp_y').onclick=async()=>{$('enfp').style.display='none';await fpEnroll()};
+$('enfp_n').onclick=()=>{$('enfp').style.display='none'};
+$('fp2').onclick=fpEnroll;
+if(fpOK()){if(hasFP()){$('fp').style.display='block';setTimeout(fpUnlock,400)}else{$('fp2').style.display='block'}}
+draw();
+</script></body></html>
